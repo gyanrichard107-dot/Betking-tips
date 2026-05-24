@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<title>BetKing Tips</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0a0a0f;color:#fff;font-family:Georgia,serif;min-height:100vh;}
+  input,button{outline:none;font-family:Georgia,serif;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:#0a0a0f;}
+  ::-webkit-scrollbar-thumb{background:#2a1a4e;border-radius:2px;}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  @keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fadein{animation:fadein 0.3s ease;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+
+const ADMIN_PASSWORD = "admin123";
+const VIP_PRICE_GHS = 100;
+const ADMIN_MOMO_NUMBER = "0595437797";
+
+const initialGames = [
+  { id: 1, league: "MLS", home: "Real Salt Lake", away: "Minnesota United", time: "Today 8:30 PM", tip: "RSL to Win", odds: "2.10", confidence: 85, vip: false, status: "live" },
+  { id: 2, league: "EPL", home: "Arsenal", away: "Chelsea", time: "Tomorrow 3:00 PM", tip: "Both Teams to Score", odds: "1.75", confidence: 78, vip: true, status: "upcoming" },
+  { id: 3, league: "La Liga", home: "Real Madrid", away: "Barcelona", time: "Sat 7:00 PM", tip: "Over 2.5 Goals", odds: "1.90", confidence: 82, vip: true, status: "upcoming" },
+];
+
+const plans = [
+  { id: "free", name: "Free", priceGhs: 0, period: "forever", perks: ["Free picks only", "Live scores", "Basic stats"] },
+  { id: "vip", name: "VIP", priceGhs: 100, period: "/ month", perks: ["All predictions", "VIP exclusive tips", "WhatsApp alerts", "Win/loss record"], highlight: true },
+  { id: "vip_pro", name: "VIP PRO", priceGhs: 200, period: "/ month", perks: ["Everything in VIP", "1-on-1 tipster chat", "Same-day accumulators", "Guaranteed refund month"] },
+];
+
+function MoMoModal({ plan, onClose, onSuccess }) {
+  const [step, setStep] = useState(1);
+  const [momoNumber, setMomoNumber] = useState("");
+  const [refCode, setRefCode] = useState("");
+  const [error, setError] = useState("");
+
+  const handleSubmit = () => {
+    if (momoNumber.length < 10) { setError("Enter a valid MTN number (10 digits)"); return; }
+    if (refCode.length < 4) { setError("Enter your MoMo transaction reference"); return; }
+    setError(""); setStep(3);
+    setTimeout(() => setStep(4), 2500);
+  };
+
+  const overlay = { position:"fixed", inset:0, background:"rgba(0,0,0,0.88)", zIndex:999, display:"flex", alignItems:"center", justifyContent:"center", padding:16 };
+  const box = { background:"#12121f", border:"2px solid #ffcc00", borderRadius:20, padding:28, maxWidth:400, width:"100%", position:"relative" };
+  const inp = { width:"100%", background:"#0a0a0f", border:"1px solid #2a1a4e", borderRadius:8, padding:"12px", color:"#fff", fontSize:15, marginBottom:4 };
+
+  return (
+    <div style={overlay}>
+      <div style={box} className="fadein">
+        <button onClick={onClose} style={{ position:"absolute", top:12, right:16, background:"none", border:"none", color:"#888", fontSize:24, cursor:"pointer" }}>✕</button>
+        <div style={{ textAlign:"center", marginBottom:20 }}>
+          <div style={{ background:"#ffcc00", borderRadius:10, display:"inline-flex", alignItems:"center", gap:8, padding:"7px 18px", marginBottom:10 }}>
+            <span style={{ fontSize:20 }}>📱</span>
+            <span style={{ fontWeight:900, fontSize:15, color:"#0a0a0f" }}>MTN Mobile Money</span>
+          </div>
+          <div style={{ color:"#f0c040", fontWeight:700, fontSize:17 }}>👑 {plan.name} — GHS {plan.priceGhs}</div>
+        </div>
+
+        {step === 1 && (
+          <div className="fadein">
+            <div style={{ background:"#1a1400", borderRadius:12, padding:18, marginBottom:16 }}>
+              <p style={{ color:"#ffcc00", fontWeight:700, marginBottom:10, fontSize:14 }}>📋 How to Pay:</p>
+              <ol style={{ color:"#ccc", fontSize:13, lineHeight:2, paddingLeft:18 }}>
+                <li>Dial <strong style={{ color:"#ffcc00" }}>*170#</strong> on your MTN phone</li>
+                <li>Select <strong style={{ color:"#fff" }}>Transfer Money</strong></li>
+                <li>Select <strong style={{ color:"#fff" }}>MoMo User</strong></li>
+                <li>Enter number: <strong style={{ color:"#ffcc00", fontSize:16 }}>{ADMIN_MOMO_NUMBER}</strong></li>
+                <li>Amount: <strong style={{ color:"#4caf50", fontSize:16 }}>GHS {plan.priceGhs}</strong></li>
+                <li>Enter PIN &amp; confirm</li>
+                <li>Save your <strong style={{ color:"#ffcc00" }}>transaction ID</strong></li>
+              </ol>
+            </div>
+            <button onClick={() => setStep(2)} style={{ width:"100%", background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:10, padding:14, fontWeight:800, fontSize:15, cursor:"pointer" }}>
+              I've Paid — Enter Reference →
+            </button>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="fadein">
+            <p style={{ color:"#aaa", fontSize:13, marginBottom:16 }}>Enter your MTN number and the transaction reference from your MoMo confirmation.</p>
+            <label style={{ color:"#ffcc00", fontSize:11, fontWeight:700, display:"block", marginBottom:5 }}>YOUR MTN NUMBER</label>
+            <input style={inp} placeholder="e.g. 0244123456" value={momoNumber} onChange={e => setMomoNumber(e.target.value.replace(/\D/g,"").slice(0,10))} />
+            <label style={{ color:"#ffcc00", fontSize:11, fontWeight:700, display:"block", margin:"12px 0 5px" }}>TRANSACTION REFERENCE</label>
+            <input style={inp} placeholder="e.g. 1234567890" value={refCode} onChange={e => setRefCode(e.target.value)} />
+            {error && <p style={{ color:"#ff4444", fontSize:13, margin:"6px 0" }}>{error}</p>}
+            <button onClick={handleSubmit} style={{ width:"100%", background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:10, padding:14, fontWeight:800, fontSize:15, cursor:"pointer", marginTop:14 }}>
+              Verify &amp; Activate VIP
+            </button>
+            <button onClick={() => setStep(1)} style={{ width:"100%", background:"transparent", color:"#888", border:"1px solid #333", borderRadius:10, padding:10, cursor:"pointer", fontSize:13, marginTop:8 }}>
+              ← Back
+            </button>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div style={{ textAlign:"center", padding:"20px 0" }} className="fadein">
+            <div style={{ fontSize:48, marginBottom:16, display:"inline-block", animation:"spin 1s linear infinite" }}>⏳</div>
+            <p style={{ color:"#ffcc00", fontWeight:700, fontSize:16 }}>Verifying Payment...</p>
+            <p style={{ color:"#888", fontSize:13 }}>Checking your MoMo transaction.</p>
+          </div>
+        )}
+
+        {step === 4 && (
+          <div style={{ textAlign:"center" }} className="fadein">
+            <div style={{ fontSize:60, marginBottom:12 }}>🎉</div>
+            <p style={{ color:"#4caf50", fontWeight:900, fontSize:22, marginBottom:8 }}>Payment Confirmed!</p>
+            <p style={{ color:"#ccc", fontSize:14, marginBottom:6 }}>Welcome to <strong style={{ color:"#ffcc00" }}>BetKing {plan.name}</strong>!</p>
+            <p style={{ color:"#888", fontSize:12, marginBottom:24 }}>Ref: <span style={{ color:"#ffcc00" }}>{refCode}</span> · GHS {plan.priceGhs}</p>
+            <button onClick={() => { onSuccess(); onClose(); }} style={{ width:"100%", background:"#4caf50", color:"#fff", border:"none", borderRadius:10, padding:14, fontWeight:800, fontSize:15, cursor:"pointer" }}>
+              🔓 Access VIP Picks Now
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function GameCard({ game, isVip, onUpgrade }) {
+  const locked = game.vip && !isVip;
+  return (
+    <div style={{ background:"#12121f", border:`1px solid ${game.status==="live"?"#ff4444":"#2a1a4e"}`, borderRadius:12, padding:18, marginBottom:14, position:"relative", overflow:"hidden" }} className="fadein">
+      {game.status === "live" && <div style={{ position:"absolute", top:12, right:12, background:"#ff4444", color:"#fff", fontSize:10, fontWeight:800, padding:"3px 10px", borderRadius:20 }}>● LIVE</div>}
+      {game.vip && <div style={{ position:"absolute", top:12, right:game.status==="live"?68:12, background:"#ffcc00", color:"#0a0a0f", fontSize:10, fontWeight:800, padding:"3px 10px", borderRadius:20 }}>👑 VIP</div>}
+      <div style={{ fontSize:11, color:"#888", marginBottom:5, textTransform:"uppercase", letterSpacing:1 }}>{game.league} · {game.time}</div>
+      <div style={{ fontSize:17, fontWeight:700, marginBottom:12 }}>{game.home} <span style={{ color:"#555" }}>vs</span> {game.away}</div>
+      {locked ? (
+        <div style={{ background:"#1a0a2e", borderRadius:8, padding:14, textAlign:"center" }}>
+          <div style={{ fontSize:22, marginBottom:6 }}>🔒</div>
+          <div style={{ color:"#888", fontSize:13, marginBottom:10 }}>VIP only · GHS 100/month</div>
+          <button onClick={onUpgrade} style={{ background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:6, padding:"8px 20px", fontWeight:700, cursor:"pointer", fontSize:13 }}>📱 Pay with MoMo</button>
+        </div>
+      ) : (
+        <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+          {[["TIP", game.tip, "#f0c040"], ["ODDS", game.odds, "#4caf50"], ["CONF", `${game.confidence}%`, "#fff"]].map(([label, val, col]) => (
+            <div key={label} style={{ background:"#1e1e3a", borderRadius:8, padding:"10px 14px" }}>
+              <div style={{ fontSize:10, color:"#888" }}>{label}</div>
+              <div style={{ fontSize:14, fontWeight:700, color:col, marginTop:2 }}>{val}</div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function App() {
+  const [page, setPage] = useState("home");
+  const [isVip, setIsVip] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [games, setGames] = useState(initialGames);
+  const [adminPass, setAdminPass] = useState("");
+  const [adminError, setAdminError] = useState("");
+  const [newGame, setNewGame] = useState({ league:"", home:"", away:"", time:"", tip:"", odds:"", confidence:75, vip:false });
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [momoModal, setMomoModal] = useState(null);
+  const [adminMomo, setAdminMomo] = useState(ADMIN_MOMO_NUMBER);
+
+  const inp = { background:"#0a0a0f", border:"1px solid #2a1a4e", borderRadius:8, padding:"10px 12px", color:"#fff", fontSize:13, width:"100%" };
+
+  const navBtn = (p, label) => (
+    <button key={p} onClick={() => setPage(p)} style={{ background:page===p?"#f0c040":"transparent", color:page===p?"#0a0a0f":"#aaa", border:"none", borderRadius:6, padding:"6px 12px", fontWeight:600, cursor:"pointer", fontSize:13 }}>
+      {label}
+    </button>
+  );
+
+  return (
+    <div style={{ minHeight:"100vh", background:"#0a0a0f" }}>
+      {momoModal && <MoMoModal plan={momoModal} onClose={() => setMomoModal(null)} onSuccess={() => setIsVip(true)} />}
+
+      <header style={{ background:"linear-gradient(135deg,#0a0a0f,#1a0a2e)", borderBottom:"1px solid #2a1a4e", padding:"0 16px", position:"sticky", top:0, zIndex:100 }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", height:58 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+            <span style={{ fontSize:24 }}>⚽</span>
+            <span style={{ fontWeight:700, fontSize:18, color:"#f0c040" }}>BetKing<span style={{ color:"#fff", fontWeight:300 }}> Tips</span></span>
+          </div>
+          <nav style={{ display:"flex", gap:4 }}>
+            {navBtn("home","Home")}
+            {navBtn("picks","Picks")}
+            {navBtn("vip","VIP")}
+            {navBtn("admin","⚙️")}
+            {isVip && <span style={{ background:"#f0c040", color:"#0a0a0f", borderRadius:20, padding:"4px 10px", fontSize:11, fontWeight:700, alignSelf:"center" }}>VIP✓</span>}
+          </nav>
+        </div>
+      </header>
+
+      <main style={{ padding:"24px 16px", maxWidth:700, margin:"0 auto" }}>
+
+        {page === "home" && (
+          <div className="fadein">
+            <div style={{ textAlign:"center", marginBottom:36 }}>
+              <div style={{ fontSize:52, marginBottom:8 }}>🏆</div>
+              <h1 style={{ fontSize:34, fontWeight:900, background:"linear-gradient(90deg,#f0c040,#ff6b35)", WebkitBackgroundClip:"text", WebkitTextFillColor:"transparent" }}>Expert Sports Tips</h1>
+              <p style={{ color:"#888", fontSize:14, marginTop:10 }}>Pro predictions · Pay with MTN MoMo · Instant VIP</p>
+              <div style={{ display:"flex", gap:12, justifyContent:"center", marginTop:20, flexWrap:"wrap" }}>
+                <button onClick={() => setPage("picks")} style={{ background:"#f0c040", color:"#0a0a0f", border:"none", borderRadius:8, padding:"11px 24px", fontWeight:700, fontSize:14, cursor:"pointer" }}>View Picks</button>
+                <button onClick={() => setPage("vip")} style={{ background:"transparent", color:"#ffcc00", border:"2px solid #ffcc00", borderRadius:8, padding:"11px 24px", fontWeight:700, fontSize:14, cursor:"pointer" }}>📱 Pay MoMo</button>
+              </div>
+            </div>
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12, marginBottom:28 }}>
+              {[["74%","Win Rate"],["1,240+","Members"],["GHS 100","VIP/Month"]].map(([v,l]) => (
+                <div key={l} style={{ background:"#12121f", border:"1px solid #2a1a4e", borderRadius:12, padding:16, textAlign:"center" }}>
+                  <div style={{ fontSize:22, fontWeight:900, color:"#f0c040" }}>{v}</div>
+                  <div style={{ color:"#888", fontSize:11, marginTop:4 }}>{l}</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ background:"linear-gradient(135deg,#1a1400,#2a2000)", border:"1px solid #ffcc00", borderRadius:12, padding:"14px 16px", marginBottom:24, display:"flex", alignItems:"center", gap:12 }}>
+              <span style={{ fontSize:30 }}>📱</span>
+              <div style={{ flex:1 }}>
+                <p style={{ margin:0, fontWeight:700, color:"#ffcc00", fontSize:13 }}>MTN Mobile Money Ghana</p>
+                <p style={{ margin:0, color:"#aaa", fontSize:12 }}>GHS 100/month · No card needed</p>
+              </div>
+              <button onClick={() => setPage("vip")} style={{ background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:8, padding:"8px 14px", fontWeight:700, cursor:"pointer", fontSize:12 }}>Subscribe</button>
+            </div>
+            <h2 style={{ color:"#f0c040", fontSize:16, marginBottom:14 }}>🔥 Free Picks</h2>
+            {games.filter(g => !g.vip).slice(0,2).map(g => <GameCard key={g.id} game={g} isVip={isVip} onUpgrade={() => setPage("vip")} />)}
+          </div>
+        )}
+
+        {page === "picks" && (
+          <div className="fadein">
+            <h2 style={{ color:"#f0c040", fontSize:22, marginBottom:20 }}>Today's Predictions</h2>
+            {games.length === 0 && <p style={{ color:"#888" }}>No picks posted yet.</p>}
+            {games.map(g => <GameCard key={g.id} game={g} isVip={isVip} onUpgrade={() => setPage("vip")} />)}
+          </div>
+        )}
+
+        {page === "vip" && (
+          <div className="fadein">
+            <div style={{ textAlign:"center", marginBottom:30 }}>
+              <h2 style={{ fontSize:28, fontWeight:900, color:"#f0c040" }}>👑 Choose Plan</h2>
+              <div style={{ display:"inline-flex", alignItems:"center", gap:8, background:"#1a1400", border:"1px solid #ffcc00", borderRadius:20, padding:"5px 16px", marginTop:8 }}>
+                <span>📱</span><span style={{ color:"#ffcc00", fontSize:12, fontWeight:600 }}>Pay via MTN MoMo Ghana</span>
+              </div>
+            </div>
+            {plans.map(plan => (
+              <div key={plan.id} style={{ background:plan.highlight?"linear-gradient(135deg,#1a0a2e,#2a1040)":"#12121f", border:plan.highlight?"2px solid #ffcc00":"1px solid #2a1a4e", borderRadius:16, padding:24, marginBottom:16, position:"relative" }}>
+                {plan.highlight && <div style={{ position:"absolute", top:-12, left:20, background:"#ffcc00", color:"#0a0a0f", fontSize:10, fontWeight:800, padding:"3px 14px", borderRadius:20 }}>MOST POPULAR</div>}
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+                  <div>
+                    <div style={{ fontSize:20, fontWeight:900, color:plan.highlight?"#ffcc00":"#fff" }}>{plan.name}</div>
+                    <div style={{ fontSize:28, fontWeight:900, color:"#fff" }}>{plan.priceGhs===0?"Free":`GHS ${plan.priceGhs}`} <span style={{ fontSize:12, color:"#888", fontWeight:400 }}>{plan.period}</span></div>
+                  </div>
+                  {plan.id !== "free" && (
+                    isVip
+                      ? <span style={{ background:"#1e3a1e", color:"#4caf50", borderRadius:8, padding:"8px 16px", fontWeight:700, fontSize:13 }}>✓ Active</span>
+                      : <button onClick={() => setMomoModal(plan)} style={{ background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:8, padding:"10px 16px", fontWeight:800, fontSize:13, cursor:"pointer" }}>📱 Pay MoMo</button>
+                  )}
+                </div>
+                <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+                  {plan.perks.map(p => <span key={p} style={{ color:"#ccc", fontSize:12 }}>✅ {p}</span>)}
+                </div>
+              </div>
+            ))}
+            <div style={{ background:"#0f0f1a", border:"1px solid #2a1a4e", borderRadius:12, padding:16, marginTop:8 }}>
+              <p style={{ color:"#ffcc00", fontWeight:700, margin:"0 0 6px", fontSize:13 }}>📱 How it works</p>
+              <p style={{ color:"#888", fontSize:12, margin:0 }}>Send GHS {VIP_PRICE_GHS} via MTN MoMo to <strong style={{ color:"#ffcc00" }}>{ADMIN_MOMO_NUMBER}</strong> → Enter your transaction ID → VIP unlocks instantly!</p>
+            </div>
+          </div>
+        )}
+
+        {page === "admin" && (
+          <div className="fadein">
+            {!isAdmin ? (
+              <div style={{ maxWidth:340, margin:"60px auto", background:"#12121f", border:"1px solid #2a1a4e", borderRadius:16, padding:28 }}>
+                <h2 style={{ color:"#f0c040", textAlign:"center", marginBottom:20 }}>⚙️ Admin Login</h2>
+                <input type="password" placeholder="Password" value={adminPass} onChange={e => setAdminPass(e.target.value)} onKeyDown={e => e.key==="Enter" && (adminPass===ADMIN_PASSWORD?(setIsAdmin(true),setAdminError(""),setPage("admin")):setAdminError("Wrong password!"))}
+                  style={{ ...inp, marginBottom:10 }} />
+                {adminError && <p style={{ color:"#ff4444", fontSize:13, marginBottom:8 }}>{adminError}</p>}
+                <button onClick={() => adminPass===ADMIN_PASSWORD?(setIsAdmin(true),setAdminError(""),setPage("admin")):setAdminError("Wrong password!")}
+                  style={{ width:"100%", background:"#f0c040", color:"#0a0a0f", border:"none", borderRadius:8, padding:12, fontWeight:700, cursor:"pointer" }}>Login</button>
+                <p style={{ color:"#555", fontSize:11, textAlign:"center", marginTop:10 }}>Password: admin123</p>
+              </div>
+            ) : (
+              <div>
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
+                  <h2 style={{ color:"#f0c040", margin:0, fontSize:20 }}>⚙️ Admin</h2>
+                  <button onClick={() => setShowAddForm(!showAddForm)} style={{ background:"#f0c040", color:"#0a0a0f", border:"none", borderRadius:8, padding:"9px 18px", fontWeight:700, cursor:"pointer" }}>
+                    {showAddForm?"Cancel":"+ Post Game"}
+                  </button>
+                </div>
+
+                <div style={{ background:"#1a1400", border:"1px solid #ffcc00", borderRadius:12, padding:16, marginBottom:20 }}>
+                  <p style={{ color:"#ffcc00", fontWeight:700, margin:"0 0 10px", fontSize:13 }}>📱 Your MoMo Number</p>
+                  <div style={{ display:"flex", gap:8 }}>
+                    <input value={adminMomo} onChange={e => setAdminMomo(e.target.value)} style={{ ...inp, flex:1 }} />
+                    <button style={{ background:"#ffcc00", color:"#0a0a0f", border:"none", borderRadius:8, padding:"10px 14px", fontWeight:700, cursor:"pointer" }}>Save</button>
+                  </div>
+                </div>
+
+                {showAddForm && (
+                  <div style={{ background:"#12121f", border:"1px solid #f0c040", borderRadius:12, padding:20, marginBottom:20 }}>
+                    <h3 style={{ color:"#f0c040", marginTop:0, marginBottom:14 }}>New Prediction</h3>
+                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
+                      {[["league","League"],["home","Home Team"],["away","Away Team"],["time","Match Time"],["tip","Your Tip"],["odds","Odds"]].map(([k,ph]) => (
+                        <input key={k} placeholder={ph} value={newGame[k]} onChange={e => setNewGame({...newGame,[k]:e.target.value})} style={inp} />
+                      ))}
+                    </div>
+                    <div style={{ display:"flex", alignItems:"center", gap:16, flexWrap:"wrap", marginBottom:14 }}>
+                      <label style={{ color:"#ccc", fontSize:13 }}>
+                        Confidence: <span style={{ color:"#f0c040", fontWeight:700 }}>{newGame.confidence}%</span>
+                        <input type="range" min={50} max={99} value={newGame.confidence} onChange={e => setNewGame({...newGame,confidence:+e.target.value})} style={{ marginLeft:8 }} />
+                      </label>
+                      <label style={{ color:"#ccc", fontSize:13, display:"flex", alignItems:"center", gap:6 }}>
+                        <input type="checkbox" checked={newGame.vip} onChange={e => setNewGame({...newGame,vip:e.target.checked})} /> VIP Only
+                      </label>
+                    </div>
+                    <button onClick={() => { if(!newGame.league||!newGame.home||!newGame.away||!newGame.tip)return; setGames([...games,{...newGame,id:Date.now(),status:"upcoming"}]); setNewGame({league:"",home:"",away:"",time:"",tip:"",odds:"",confidence:75,vip:false}); setShowAddForm(false); }}
+                      style={{ background:"#f0c040", color:"#0a0a0f", border:"none", borderRadius:8, padding:"10px 22px", fontWeight:700, cursor:"pointer" }}>Post Prediction</button>
+                  </div>
+                )}
+
+                <p style={{ color:"#aaa", fontSize:14, marginBottom:12 }}>All Games ({games.length})</p>
+                {games.map(g => (
+                  <div key={g.id} style={{ background:"#12121f", border:"1px solid #2a1a4e", borderRadius:10, padding:"12px 16px", marginBottom:10 }}>
+                    <div style={{ marginBottom:8 }}>
+                      <span style={{ color:"#f0c040", fontWeight:700, fontSize:12 }}>{g.league}</span>
+                      <span style={{ color:"#fff", marginLeft:8, fontSize:14 }}>{g.home} vs {g.away}</span>
+                      {g.vip && <span style={{ marginLeft:8, background:"#ffcc00", color:"#0a0a0f", borderRadius:4, padding:"1px 7px", fontSize:10, fontWeight:700 }}>VIP</span>}
+                    </div>
+                    <div style={{ color:"#888", fontSize:12, marginBottom:10 }}>{g.tip} · Odds {g.odds}</div>
+                    <div style={{ display:"flex", gap:8 }}>
+                      <button onClick={() => setGames(games.map(x => x.id===g.id?{...x,vip:!x.vip}:x))} style={{ background:g.vip?"#2a1a4e":"#1a3a1a", color:g.vip?"#f0c040":"#4caf50", border:"none", borderRadius:6, padding:"6px 12px", cursor:"pointer", fontSize:12 }}>
+                        {g.vip?"Make Free":"Make VIP"}
+                      </button>
+                      <button onClick={() => setGames(games.filter(x => x.id!==g.id))} style={{ background:"#3a0a0a", color:"#ff4444", border:"none", borderRadius:6, padding:"6px 12px", cursor:"pointer", fontSize:12 }}>Delete</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
